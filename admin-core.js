@@ -41,6 +41,7 @@
         business: () => window.EDMAdminBusiness?.load(),
         settings: () => window.EDMAdminSettings?.load(),
         'document-pdf': () => window.EDMAdminDocumentPdf?.load(),
+        'stock': () => window.EDMAdminStock?.load(),
         'audit-log': () => window.EDMAdminAuditLog?.load()
       };
       const errorTargets = {
@@ -48,7 +49,7 @@
         operations: 'operationStatus', interventions: 'interventionStatus', checklist: 'checklistStatus', finalization: 'finalizationStatus',
         'invoice-actions': 'invoiceActionStatus', clients: 'clientDetail', services: 'serviceStatus',
         accounting: 'accountingStatus', business: 'businessStatus', settings: 'automationStatus',
-        'document-pdf': 'documentPdfStatus', 'audit-log': 'auditLogStatus'
+        'document-pdf': 'documentPdfStatus', stock: 'stockStatus', 'audit-log': 'auditLogStatus'
       };
       Promise.resolve(loaders[id]?.()).catch((error) => {
         const target = errorTargets[id] || 'anomalies';
