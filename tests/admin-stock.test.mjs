@@ -25,7 +25,7 @@ test('stock exit migration reuses existing tables and refuses insufficient stock
 
   assert.match(migration, /alter table public\.consumables/);
   assert.match(migration, /insert into public\.stock_movements/);
-  assert.match(migration, /select name, quantity[\\s\\S]*from public\.consumables[\\s\\S]*for update/);
+  assert.match(migration, /select name, quantity[\s\S]*from public\.consumables[\s\S]*for update/);
   assert.match(migration, /quantity = quantity - requested_quantity/);
   assert.match(migration, /Stock insuffisant pour/);
   assert.match(migration, /register_consumable_stock_exit/);
