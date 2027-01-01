@@ -11,7 +11,7 @@
 
   const productByCode = (code) => state.products.find((product) =>
     String(product.barcode || '').trim() === code
-    || String(product.reference || '').trim().toLowerCase() === code.toLowerCase()
+    || String(product.code || '').trim().toLowerCase() === code.toLowerCase()
   );
 
   const beep = () => {
@@ -73,14 +73,14 @@
         <div id="stockStatus" class="status hidden" aria-live="polite"></div>
         <div class="tablewrap">
           <table class="table" style="min-width:620px">
-            <thead><tr><th>Produit</th><th>Référence / code</th><th>Stock disponible</th><th>Quantité</th><th>Action</th></tr></thead>
+            <thead><tr><th>Produit</th><th>Référence / code-barres</th><th>Stock disponible</th><th>Quantité</th><th>Action</th></tr></thead>
             <tbody>
               ${lines.length ? lines.map((line) => {
                 const product = line.product;
                 const invalid = line.quantity > Number(product.quantity || 0);
                 return `<tr>
                   <td><strong>${app().esc(product.name)}</strong><br><span class="muted">${app().esc(product.unit)}</span></td>
-                  <td>${app().esc(product.reference || '—')}<br><span class="muted">${app().esc(product.barcode)}</span></td>
+                  <td>${app().esc(product.code || '—')}<br><span class="muted">${app().esc(product.barcode || '—')}</span></td>
                   <td>${quantityLabel(product.quantity)}</td>
                   <td><strong style="font-size:1.35rem;color:${invalid ? '#b42318' : '#067647'}">${line.quantity}</strong></td>
                   <td>
@@ -110,8 +110,8 @@
           </div>
         </div>
         <div class="grid2">
-          <label class="field"><span>Code-barres</span><input id="stockNewBarcode" autocomplete="off"></label>
-          <label class="field"><span>Référence interne (facultatif)</span><input id="stockNewReference" autocomplete="off"></label>
+          <label class="field"><span>Code produit obligatoire</span><input id="stockNewCode" autocomplete="off"></label>
+          <label class="field"><span>Code-barres (facultatif)</span><input id="stockNewBarcode" autocomplete="off"></label>
           <label class="field"><span>Nom du produit</span><input id="stockNewName" autocomplete="off"></label>
           <label class="field"><span>Unité</span><input id="stockNewUnit" value="unité" autocomplete="off"></label>
           <label class="field"><span>Stock initial</span><input id="stockNewQuantity" type="number" min="0" step="1" value="0"></label>
@@ -207,8 +207,8 @@
     if (button) button.disabled = true;
     setStatus('Enregistrement de la sortie…');
     const note = app().$('stockExitNote')?.value || null;
-    const { error } = await app().db.rpc('register_garage_stock_exit', {
-      p_lines: lines.map((line) => ({ product_id: line.product.id, quantity: line.quantity })),
+    const { error } = await app().db.rpc('register_consumable_stock_exit', {
+      p_lines: lines.map((line) => ({ consumable_id: line.product.id, quantity: line.quantity })),
       p_note: note
     });
     if (error) {
@@ -224,20 +224,20 @@
   };
 
   const createProduct = async () => {
-    const barcode = String(app().$('stockNewBarcode')?.value || '').trim();
-    const reference = String(app().$('stockNewReference')?.value || '').trim() || null;
+    const code = String(app().$('stockNewCode')?.value || '').trim();
+    const barcode = String(app().$('stockNewBarcode')?.value || '').trim() || null;
     const name = String(app().$('stockNewName')?.value || '').trim();
     const unit = String(app().$('stockNewUnit')?.value || '').trim() || 'unité';
     const quantity = Number(app().$('stockNewQuantity')?.value || 0);
 
-    if (!barcode || !name || !Number.isFinite(quantity) || quantity < 0) {
-      return setStatus('Code-barres, nom et stock initial sont obligatoires.', true);
+    if (!code || !name || !Number.isFinite(quantity) || quantity < 0) {
+      return setStatus('Code produit, nom et stock initial sont obligatoires.', true);
     }
 
     const button = app().$('stockCreateButton');
     if (button) button.disabled = true;
-    const { error } = await app().db.from('garage_stock_products').insert({
-      barcode, reference, name, unit, quantity
+    const { error } = await app().db.from('consumables').insert({
+      code, barcode, name, unit, quantity, active: true
     });
     if (error) {
       setStatus(error.message || 'Impossible de créer le produit.', true);
@@ -255,8 +255,8 @@
     if (!root) return;
     root.innerHTML = '<div class="card"><p class="muted">Chargement du catalogue…</p></div>';
     const { data, error } = await app().db
-      .from('garage_stock_products')
-      .select('id,barcode,reference,name,unit,quantity,active')
+      .from('consumables')
+      .select('id,code,barcode,name,unit,quantity,active')
       .eq('active', true)
       .order('name', { ascending: true });
     if (error) throw error;
