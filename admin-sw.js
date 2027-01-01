@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edm28-admin-shell-v3';
+const CACHE_NAME = 'edm28-admin-shell-v4';
 const OFFLINE_URL = '/admin-offline.html';
 const SHELL_ASSETS = [
   OFFLINE_URL,
