@@ -6,7 +6,7 @@
     "build": "npm run check:syntax",
     "check:syntax": "find . -type f -name '*.js' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check",
     "test:client": "node --test tests/client-flow.test.mjs tests/client-request-status.test.mjs tests/ai-message-draft.test.mjs tests/vehicle-required-fields.test.mjs tests/disbursement-workflow.test.mjs",
-    "test:admin": "node --test tests/admin-flow.test.mjs tests/admin-transactional.test.mjs tests/admin-pwa.test.mjs tests/admin-pdf-models.test.mjs",
+    "test:admin": "node --test tests/admin-flow.test.mjs tests/admin-transactional.test.mjs tests/admin-pwa.test.mjs tests/admin-pdf-models.test.mjs tests/admin-stock.test.mjs",
     "test:seo": "node --test tests/seo-public.test.mjs tests/seo-symptoms.test.mjs tests/seo-local.test.mjs",
     "test:recovery": "node --test tests/password-recovery.test.mjs tests/password-recovery-integration.test.mjs tests/password-recovery-errors.test.mjs",
     "test": "npm run check:syntax && npm run test:client && npm run test:admin && npm run test:seo && npm run test:recovery && npm run test:supplier-basket && npm run test:journey && npm run test:security && npm run test:gemini-faq && npm run test:showroom",
