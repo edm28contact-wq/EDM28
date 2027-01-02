@@ -1,0 +1,47 @@
+name: Build EDM28 Stock Kiosk APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - pwa-edm28
+    paths:
+      - "android/**"
+      - ".github/workflows/build-edm28-stock-kiosk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        run: gradle -p android :app:assembleDebug --no-daemon
+
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: edm28-stock-kiosk-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
