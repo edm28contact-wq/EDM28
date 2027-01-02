@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">EDM28 Stock</string>
+    <string name="device_admin_description">Verrouillage de la tablette du garage en mode kiosque.</string>
+</resources>
